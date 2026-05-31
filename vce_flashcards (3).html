@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VCE English Language — Flashcards</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  :root {
+    --purple: #6A0DAD; --purple-bg: #F5EEFF; --purple-light: #e8d5ff;
+    --blue: #0D6ABD; --blue-bg: #EAF3FF; --blue-light: #c8e0ff;
+    --green: #0D8A4E; --green-bg: #E8FFF5; --green-light: #b8f0d8;
+    --orange: #B84A00; --orange-bg: #FFF3EA; --orange-light: #ffd4b0;
+    --rose: #8A0D4E; --rose-bg: #FFE8F5; --rose-light: #ffc0e0;
+    --steel: #2D6A8A; --steel-bg: #E8F5FF; --steel-light: #b8dcf8;
+    --olive: #5A6A0D; --olive-bg: #F3FFE8; --olive-light: #d4f0a8;
+    --navy: #1A5276; --navy-bg: #EAF2FF; --navy-light: #b8d4f4;
+    --violet: #4A235A; --violet-bg: #F5E8FF; --violet-light: #ddb8f8;
+    --forest: #145A32; --forest-bg: #E8F8F0; --forest-light: #a8e8c8;
+    --crimson: #7B241C; --crimson-bg: #FDF2F2; --crimson-light: #f8c8c8;
+    --card-radius: 14px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.09);
+    --shadow-hover: 0 6px 24px rgba(0,0,0,0.14);
+    --transition: 0.22s cubic-bezier(.4,0,.2,1);
+    --sidebar-w: 260px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f4f5f7; color: #1a1a2e; min-height: 100vh; display: flex; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w); min-height: 100vh; background: #1a1a2e;
+    display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100;
+  }
+  #sidebar .logo { padding: 22px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  #sidebar .logo h1 { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.06em; text-transform: uppercase; }
+  #sidebar .logo p { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+  #sidebar nav { flex: 1; padding: 12px 10px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+    border: none; background: none; color: rgba(255,255,255,0.6); font-size: 13.5px;
+    border-radius: 8px; cursor: pointer; text-align: left; transition: var(--transition);
+  }
+  .nav-btn i { font-size: 18px; }
+  .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .nav-btn.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; }
+  .nav-section { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(255,255,255,0.28); padding: 14px 12px 4px; }
+
+  /* ── CATEGORY FILTERS ── */
+  .cat-filter {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 12px;
+    border: none; background: none; cursor: pointer; border-radius: 8px; transition: var(--transition);
+    font-size: 12.5px; color: rgba(255,255,255,0.55);
+  }
+  .cat-filter .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .cat-filter:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .cat-filter.active { background: rgba(255,255,255,0.11); color: #fff; font-weight: 600; }
+  .cat-filter .count { margin-left: auto; font-size: 11px; opacity: 0.5; }
+
+  /* builder badge */
+  #builder-badge {
+    margin: 0 10px 16px; background: rgba(91,200,245,0.15); border: 1px solid rgba(91,200,245,0.3);
+    border-radius: 8px; padding: 8px 12px; cursor: pointer; transition: var(--transition);
+  }
+  #builder-badge:hover { background: rgba(91,200,245,0.22); }
+  #builder-badge .bb-row { display: flex; align-items: center; gap: 8px; }
+  #builder-badge .bb-label { font-size: 12px; color: #5bc8f5; font-weight: 600; flex: 1; }
+  #builder-badge .bb-count { font-size: 18px; font-weight: 700; color: #fff; }
+  #builder-badge .bb-sub { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  /* ── MAIN ── */
+  #main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    background: #fff; border-bottom: 1px solid #e8e8ec; padding: 14px 28px;
+    display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 50;
+  }
+  #search-wrap { flex: 1; position: relative; }
+  #search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #999; font-size: 18px; }
+  #search { width: 100%; padding: 9px 14px 9px 40px; border: 1.5px solid #e0e0e8; border-radius: 10px;
+    font-size: 14px; background: #f8f8fc; transition: var(--transition); outline: none; }
+  #search:focus { border-color: var(--blue); background: #fff; }
+  #result-count { font-size: 13px; color: #888; white-space: nowrap; }
+
+  /* ── PAGE VIEWS ── */
+  .page { display: none; flex: 1; }
+  .page.active { display: block; }
+
+  /* ── CARDS GRID ── */
+  #cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px; padding: 28px;
+  }
+
+  /* ── FLASHCARD ── */
+  .flashcard-wrap { perspective: 1000px; height: 220px; cursor: pointer; }
+  .flashcard { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(.4,0,.2,1); }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0; border-radius: var(--card-radius);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card-front { background: #fff; }
+  .card-back { background: #fff; transform: rotateY(180deg); }
+
+  /* front */
+  .card-header { padding: 14px 16px 12px; flex-shrink: 0; }
+  .card-category { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.85; }
+  .card-term { font-size: 22px; font-weight: 700; margin-top: 4px; line-height: 1.2; }
+  .card-subsystem { font-size: 11px; margin-top: 6px; opacity: 0.7; font-weight: 500; }
+  .card-body { flex: 1; padding: 0 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .card-flip-hint { font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 4px; }
+
+  /* back */
+  .card-back .card-header { padding: 12px 16px 8px; }
+  .card-back .card-term { font-size: 14px; font-weight: 700; }
+  .card-back .card-body { overflow-y: auto; padding: 0 16px 10px; gap: 8px; }
+  .def-text { font-size: 12.5px; line-height: 1.55; color: #333; }
+  .ex-box { border-radius: 8px; padding: 7px 10px; }
+  .ex-label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 3px; }
+  .ex-text { font-size: 11.5px; font-style: italic; line-height: 1.45; color: #444; }
+
+  /* card footer with add button */
+  .card-footer { padding: 8px 12px; border-top: 1px solid rgba(0,0,0,0.06); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .add-btn {
+    display: flex; align-items: center; gap: 5px; padding: 5px 10px;
+    border-radius: 6px; border: 1.5px solid; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; background: transparent; transition: var(--transition);
+    white-space: nowrap;
+  }
+  .add-btn i { font-size: 14px; }
+  .add-btn.added { opacity: 0.6; cursor: default; }
+  .flip-hint-footer { flex: 1; text-align: right; font-size: 10.5px; color: #bbb; }
+
+  /* ── SENTENCE BUILDER PAGE ── */
+  #builder-page { padding: 28px; }
+  #builder-page h2 { font-size: 20px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  #builder-page .subtitle { font-size: 13.5px; color: #666; margin-bottom: 24px; }
+
+  .builder-layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; }
+
+  .builder-panel { background: #fff; border-radius: var(--card-radius); box-shadow: var(--shadow); padding: 20px; }
+  .panel-title { font-size: 13px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .panel-title i { font-size: 16px; }
+
+  /* sentence area */
+  #sentence-output {
+    min-height: 100px; border: 2px dashed #e0e0e8; border-radius: 10px; padding: 14px;
+    font-size: 15px; line-height: 1.8; color: #1a1a2e; cursor: text;
+    outline: none; transition: var(--transition);
+  }
+  #sentence-output:focus { border-color: var(--blue); }
+  #sentence-output[data-placeholder]:empty::before { content: attr(data-placeholder); color: #bbb; font-style: italic; }
+  .sentence-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px 2px 10px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    margin: 2px 3px; cursor: default; vertical-align: middle;
+  }
+  .sentence-chip .chip-remove { cursor: pointer; font-size: 13px; opacity: 0.6; line-height: 1; }
+  .sentence-chip .chip-remove:hover { opacity: 1; }
+
+  /* added items list */
+  #added-list { display: flex; flex-direction: column; gap: 10px; max-height: 480px; overflow-y: auto; }
+  .added-item {
+    border-radius: 10px; border: 1.5px solid; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 4px; position: relative;
+  }
+  .added-item-header { display: flex; align-items: center; justify-content: space-between; }
+  .added-item-term { font-size: 13px; font-weight: 700; }
+  .added-item-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+  .added-item-def { font-size: 11.5px; color: #555; line-height: 1.4; }
+  .added-item-actions { display: flex; gap: 6px; margin-top: 6px; }
+  .action-chip-btn {
+    font-size: 11px; padding: 3px 9px; border-radius: 20px; border: 1.5px solid;
+    cursor: pointer; background: transparent; font-weight: 600; transition: var(--transition);
+  }
+  .action-chip-btn:hover { opacity: 0.75; }
+  .remove-item-btn {
+    position: absolute; top: 8px; right: 8px; background: none; border: none;
+    cursor: pointer; color: #ccc; font-size: 16px; transition: var(--transition);
+  }
+  .remove-item-btn:hover { color: #e24b4a; }
+
+  /* export area */
+  #export-area {
+    background: #f8f8fc; border-radius: 10px; border: 1px solid #e0e0e8;
+    padding: 14px; font-size: 13px; color: #444; line-height: 1.7;
+    min-height: 60px; margin-top: 14px; white-space: pre-wrap;
+  }
+  .builder-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .btn-secondary {
+    display: flex; align-items: center; gap: 6px; padding: 8px 16px;
+    border: 1.5px solid #ddd; border-radius: 8px; background: #fff;
+    font-size: 13px; font-weight: 600; color: #555; cursor: pointer; transition: var(--transition);
+  }
+  .btn-secondary:hover { border-color: #aaa; color: #222; }
+  .btn-primary {
+    display: flex; align-items: center; gap: 6px; padding: 8px 16px;
+    border: none; border-radius: 8px; background: #1a1a2e;
+    font-size: 13px; font-weight: 600; color: #fff; cursor: pointer; transition: var(--transition);
+  }
+  .btn-primary:hover { background: #2d2d4e; }
+
+  /* empty states */
+  .empty-state { text-align: center; padding: 48px 24px; color: #aaa; }
+  .empty-state i { font-size: 40px; display: block; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* toast */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: #1a1a2e; color: #fff;
+    padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    opacity: 0; transform: translateY(8px); transition: 0.25s; z-index: 9999; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+
+  /* ── MODAL OVERLAY ── */
+  #modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(10,10,20,0.55);
+    z-index: 500; align-items: center; justify-content: center;
+  }
+  #modal-overlay.open { display: flex; }
+  #modal-box {
+    background: #fff; border-radius: 18px; width: 560px; max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 48px); overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    display: flex; flex-direction: column;
+  }
+  #modal-header {
+    padding: 22px 24px 16px; border-bottom: 1px solid #eee;
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  #modal-header h3 { font-size: 17px; font-weight: 700; color: #1a1a2e; }
+  #modal-close {
+    background: none; border: none; cursor: pointer; color: #aaa; font-size: 22px;
+    line-height: 1; padding: 2px 6px; border-radius: 6px; transition: var(--transition);
+  }
+  #modal-close:hover { background: #f0f0f4; color: #555; }
+  #modal-body { padding: 20px 24px; flex: 1; }
+  #modal-footer {
+    padding: 16px 24px; border-top: 1px solid #eee; display: flex; gap: 10px;
+    align-items: center; justify-content: flex-end; flex-shrink: 0;
+  }
+
+  /* form fields */
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 700; color: #555;
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .form-row input, .form-row textarea, .form-row select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #e0e0e8; border-radius: 9px;
+    font-size: 13.5px; font-family: inherit; color: #1a1a2e; background: #fafafa;
+    outline: none; transition: var(--transition); resize: vertical;
+  }
+  .form-row input:focus, .form-row textarea:focus, .form-row select:focus {
+    border-color: #1a1a2e; background: #fff;
+  }
+  .form-row textarea { min-height: 72px; }
+  .form-row.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-hint { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+  /* category colour picker */
+  #cat-select-wrap { display: flex; gap: 8px; align-items: center; }
+  #cat-select-wrap select { flex: 1; }
+  #cat-preview { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
+
+  /* delete btn */
+  .btn-danger {
+    display: flex; align-items: center; gap: 6px; padding: 8px 16px;
+    border: 1.5px solid #fcc; border-radius: 8px; background: #fff;
+    font-size: 13px; font-weight: 600; color: #c0392b; cursor: pointer; transition: var(--transition);
+    margin-right: auto;
+  }
+  .btn-danger:hover { background: #fff5f5; border-color: #e74c3c; }
+
+  /* card edit / delete icon buttons */
+  .card-icon-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 6px; border: 1.5px solid;
+    background: transparent; cursor: pointer; transition: var(--transition); flex-shrink: 0;
+  }
+  .card-icon-btn i { font-size: 14px; pointer-events: none; }
+  .card-icon-btn:hover { opacity: 0.75; }
+
+  /* custom card badge */
+  .custom-badge {
+    font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+    padding: 2px 7px; border-radius: 20px; margin-left: 6px; vertical-align: middle;
+    background: #fff3cd; color: #856404; border: 1px solid #fde08d;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="logo">
+    <h1>VCE English Language</h1>
+    <p>Analytical commentary cards</p>
+  </div>
+  <nav>
+    <div class="nav-section">Views</div>
+    <button class="nav-btn active" onclick="showPage('cards')" id="nav-cards">
+      <i class="ti ti-cards"></i> Flashcards
+    </button>
+    <button class="nav-btn" onclick="showPage('builder')" id="nav-builder">
+      <i class="ti ti-pencil-plus"></i> Sentence builder
+    </button>
+
+    <div class="nav-section">Filter by subsystem</div>
+    <button class="cat-filter active" onclick="filterCat('all')" id="filter-all">
+      <span class="dot" style="background:#888"></span>
+      All cards
+      <span class="count" id="count-all">0</span>
+    </button>
+    <div id="cat-filters"></div>
+  </nav>
+
+  <div id="builder-badge" onclick="showPage('builder')">
+    <div class="bb-row">
+      <i class="ti ti-stack-2" style="color:#5bc8f5;font-size:18px"></i>
+      <span class="bb-label">Sentence builder</span>
+      <span class="bb-count" id="badge-count">0</span>
+    </div>
+    <div class="bb-sub">cards added</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div id="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" id="search" placeholder="Search terms, definitions, examples…" oninput="onSearch()">
+    </div>
+    <span id="result-count"></span>
+    <button class="btn-primary" onclick="openModal(null)" style="white-space:nowrap;padding:8px 16px;border-radius:9px;flex-shrink:0">
+      <i class="ti ti-plus" style="font-size:16px"></i> Add card
+    </button>
+  </div>
+
+  <!-- FLASHCARDS PAGE -->
+  <div id="cards-page" class="page active">
+    <div id="cards-grid"></div>
+  </div>
+
+  <!-- SENTENCE BUILDER PAGE -->
+  <div id="builder-page" class="page">
+    <h2><i class="ti ti-pencil-plus" style="font-size:22px;vertical-align:-3px;margin-right:6px"></i>Sentence builder</h2>
+    <p class="subtitle">Add cards from the flashcard deck, then drag their terms into your analytical commentary sentence.</p>
+
+    <div class="builder-layout">
+      <!-- Left: sentence workspace -->
+      <div>
+        <div class="builder-panel" style="margin-bottom:20px">
+          <div class="panel-title"><i class="ti ti-writing"></i> Your sentence / AC paragraph</div>
+          <div id="sentence-output" contenteditable="true" data-placeholder="Click terms below to insert them into your sentence, or type freely here…"></div>
+          <div class="builder-actions">
+            <button class="btn-secondary" onclick="clearSentence()"><i class="ti ti-eraser"></i> Clear</button>
+            <button class="btn-secondary" onclick="copySentence()"><i class="ti ti-copy"></i> Copy</button>
+            <button class="btn-primary" onclick="exportSentence()"><i class="ti ti-file-text"></i> Export notes</button>
+          </div>
+        </div>
+
+        <div class="builder-panel">
+          <div class="panel-title"><i class="ti ti-notes"></i> Exported notes</div>
+          <div id="export-area">Your exported AC notes will appear here.</div>
+        </div>
+      </div>
+
+      <!-- Right: added cards list -->
+      <div class="builder-panel">
+        <div class="panel-title"><i class="ti ti-stack-2"></i> Added cards <span id="added-count" style="margin-left:auto;font-size:12px;font-weight:400;color:#aaa;text-transform:none;letter-spacing:0">0 cards</span></div>
+        <div id="added-list">
+          <div class="empty-state" id="added-empty">
+            <i class="ti ti-cards"></i>
+            <p>Add cards from the flashcard view to see them here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<!-- ADD / EDIT CARD MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div id="modal-box">
+    <div id="modal-header">
+      <h3 id="modal-title">Add new card</h3>
+      <button id="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="modal-body">
+      <div class="form-row">
+        <label>Term / Concept <span style="color:#e74c3c">*</span></label>
+        <input type="text" id="f-term" placeholder="e.g. Anaphoric Reference" maxlength="80">
+      </div>
+      <div class="form-row two-col">
+        <div>
+          <label>Subsystem / Category <span style="color:#e74c3c">*</span></label>
+          <div id="cat-select-wrap">
+            <select id="f-cat" onchange="onCatChange()">
+              <option value="Morphology">Morphology</option>
+              <option value="Lexicology">Lexicology</option>
+              <option value="Syntax">Syntax</option>
+              <option value="Semantics">Semantics</option>
+              <option value="Discourse/Pragmatics">Discourse/Pragmatics</option>
+              <option value="Sentence Functions">Sentence Functions</option>
+              <option value="Text Features">Text Features</option>
+              <option value="Formula">Formula</option>
+              <option value="Context">Context</option>
+              <option value="Function">Function</option>
+              <option value="Terminology">Terminology</option>
+              <option value="__custom__">+ New category…</option>
+            </select>
+            <div id="cat-preview"></div>
+          </div>
+          <div id="custom-cat-row" style="display:none;margin-top:8px">
+            <input type="text" id="f-custom-cat" placeholder="Category name" maxlength="40">
+          </div>
+        </div>
+        <div>
+          <label>Subsystem label <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#aaa">(optional)</span></label>
+          <input type="text" id="f-sub" placeholder="e.g. AC Formula" maxlength="40">
+          <div class="form-hint">Shown as a sub-label on the card front</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Definition / Function <span style="color:#e74c3c">*</span></label>
+        <textarea id="f-def" placeholder="What does this term mean or do?"></textarea>
+      </div>
+      <div class="form-row">
+        <label>Example 1 <span style="color:#e74c3c">*</span></label>
+        <textarea id="f-ex1" placeholder="A concrete example in use…" style="min-height:56px"></textarea>
+      </div>
+      <div class="form-row">
+        <label>Example 2</label>
+        <textarea id="f-ex2" placeholder="A second example (different context, register, or text type)…" style="min-height:56px"></textarea>
+      </div>
+    </div>
+    <div id="modal-footer">
+      <button class="btn-danger" id="modal-delete-btn" onclick="deleteCard()" style="display:none">
+        <i class="ti ti-trash"></i> Delete card
+      </button>
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="modal-save-btn" onclick="saveCard()">
+        <i class="ti ti-device-floppy"></i> Save card
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BUILT_IN_COUNT = 73;
+
+const BASE_CARDS = [
+  ["Morphology","Morphology","Morpheme","The smallest unit of meaning in language. Cannot be broken down further without losing meaning.","Un-break-able contains 3 morphemes: un- + break + -able.","Re-heat-ed: re- (again) + heat (root) + -ed (past tense) = 3 morphemes."],
+  ["Morphology","Morphology","Free Morpheme","A morpheme that can stand alone as a word without needing additional morphemes to carry meaning.","'cat', 'run', 'happy' — each functions independently as a word.","'book', 'fast', 'kind' — free morphemes that can also take bound morphemes (books, kindness)."],
+  ["Morphology","Morphology","Bound Morpheme","A morpheme that cannot stand alone; it must be attached to another morpheme to convey meaning.","-ness, un-, -ing, -ed are all bound morphemes.","The -er in 'teacher' is bound — it cannot function alone, but changes 'teach' (verb) to a noun."],
+  ["Morphology","Morphology","Prefix","A bound morpheme added to the beginning of a root word, altering its meaning or creating a new word.","un- + happy = unhappy; re- + write = rewrite.","mis- + inform = misinform; pre- + determine = predetermine."],
+  ["Morphology","Morphology","Suffix","A bound morpheme added to the end of a root word, often changing its grammatical word class.","teach + -er = teacher (verb → noun).","happy + -ness = happiness (adjective → noun); quick + -ly = quickly (adjective → adverb)."],
+  ["Morphology","Morphology","Root Word","The core morpheme carrying the primary meaning of a word; what remains after all affixes are removed.","In 'uncomfortable', the root is 'comfort'.","In 'disrespectful', the root is 'respect' — dis- and -ful are both affixes."],
+  ["Morphology","Morphology","Inflectional Morpheme","A suffix that changes the grammatical form of a word (tense, number, comparison) without changing word class. Only 8 exist in English.","walk → walks, walked, walking — same word class (verb), different grammatical form.","tall → taller → tallest — comparative and superlative inflections on an adjective."],
+  ["Morphology","Morphology","Derivational Morpheme","A morpheme that creates a new word, often changing its word class and altering meaning significantly.","happy (adj) + -ness = happiness (noun).","employ (verb) + -ment = employment (noun); un- + employ + -ment = unemployment."],
+  ["Lexicology","Lexicology","Noun","A word class naming a person, place, thing, or abstract concept. Functions as subject or object in a clause.","Proper: Melbourne. Common: city. Abstract: freedom. Collective: flock.","In 'The committee reached a decision', both 'committee' and 'decision' are nouns."],
+  ["Lexicology","Lexicology","Verb","A word class expressing action, occurrence, or state of being. The predicating element of a clause.","Dynamic: run, build. Stative: know, belong. Auxiliary: is, have, can.","'She has been researching the policy' — 'has been researching' is a complex verb phrase."],
+  ["Lexicology","Lexicology","Adjective","A word class that modifies a noun, attributing a quality or characteristic to it.","Attributive: 'the red car'. Predicative: 'the car is red'.","In 'She gave a powerful, concise speech', both 'powerful' and 'concise' are attributive adjectives."],
+  ["Lexicology","Lexicology","Adverb","A word class that modifies verbs, adjectives, or other adverbs, expressing manner, time, place, or degree.","'She spoke softly.' 'He ran very quickly.' — manner and degree adverbs.","'The report was released yesterday.' 'Frankly, the results are alarming.' — time and stance adverbs."],
+  ["Lexicology","Lexicology","Pronoun","A word that substitutes for a noun or noun phrase to avoid repetition and maintain cohesion.","Personal: I/you/he. Demonstrative: this/that. Relative: who/which.","'The minister announced her resignation. She cited health reasons.' — 'She' is an anaphoric pronoun."],
+  ["Lexicology","Lexicology","Preposition","A word class that links a noun/pronoun to other elements, indicating relationships of time, place, or direction.","'The book is on the table.' 'She arrived before noon.'","'The memo was sent to the board by the director after the meeting.' — three prepositions."],
+  ["Lexicology","Lexicology","Conjunction","A word class that connects clauses, sentences, or words. Coordinating (FANBOYS) or subordinating.","Coordinating: 'She studied hard, but she still felt nervous.'","Subordinating: 'Although the data was limited, the researcher drew careful conclusions.'"],
+  ["Lexicology","Lexicology","Determiner","A word placed before a noun to clarify which noun is referred to; expresses definiteness, quantity, or ownership.","Articles (a, the), demonstratives (this), possessives (my), quantifiers (some, every).","'Every student must submit their assignment.' — 'Every' and 'their' are both determiners."],
+  ["Lexicology","Lexicology","Interjection","A word or phrase expressing spontaneous emotion or reaction; typically grammatically independent of the main clause.","'Oh!' 'Wow!' 'Ouch!' — common in spoken and informal written mode.","'Well, I suppose we should begin.' — 'Well' is a discourse interjection signalling hesitation or transition."],
+  ["Syntax","Syntax","Subject","The noun phrase that performs the action or is described in a clause. Typically precedes the verb in English.","'The government announced new policies.' — 'The government' is the subject.","'Rising inflation and job losses' — a complex NP functioning as subject of the clause."],
+  ["Syntax","Syntax","Verb (Predicate)","The clause element that expresses the action, state, or occurrence. The syntactic and semantic hub of the clause.","'She has been writing all morning.' — 'has been writing' is the entire verb phrase.","'The bill was passed unanimously.' — 'was passed' is a passive verb phrase."],
+  ["Syntax","Syntax","Object","The noun phrase that receives the action of a transitive verb.","Direct: 'She read the report.' Indirect: 'She gave him the report.'","'The board approved the merger.' — 'the merger' is the direct object of 'approved'."],
+  ["Syntax","Syntax","Complement","A clause element that completes the meaning of the subject or object by describing or renaming it.","Subject complement: 'She is the director.' Object complement: 'They elected her president.'","'The policy seems effective.' — 'effective' is a subject complement following a copular verb."],
+  ["Syntax","Syntax","Adverbial","An optional clause element providing circumstantial information: time, place, manner, or reason.","'He spoke quietly in the boardroom to avoid interruption.' — 3 adverbials.","'Yesterday, reluctantly, she submitted the complaint.' — two fronted adverbials for emphasis."],
+  ["Syntax","Syntax","SVO / SVOA","Core clause structures: Subject–Verb–Object; Subject–Verb–Object–Adverbial. The typical unmarked word order in English.","'The journalist (S) published (V) the article (O) immediately (A).'","'The committee (S) approved (V) the proposal (O) in a closed session (A).'"],
+  ["Syntax","Syntax","Simple Sentence","A sentence containing one independent main clause with a subject and predicate. No subordinate clauses.","'The student studied hard.'","'The minister resigned.' — one clause, subject + verb, direct and unambiguous."],
+  ["Syntax","Syntax","Compound Sentence","A sentence containing two or more independent clauses joined by a coordinating conjunction or semicolon.","'The report was lengthy, but the findings were clear.'","'She drafted the speech; he reviewed the slides.' — two equal main clauses, balanced weight."],
+  ["Syntax","Syntax","Complex Sentence","A sentence containing one independent clause and at least one subordinate (dependent) clause.","'Although the data was limited, the researcher drew careful conclusions.'","'The policy was revised because public pressure had intensified.' — causal subordination."],
+  ["Syntax","Syntax","Compound-Complex Sentence","Two or more independent clauses combined with one or more subordinate clauses.","'While he prepared the slides, she drafted the speech and the team reviewed the data.'","'Because funding was cut, the project stalled and staff morale declined sharply.'"],
+  ["Sentence Functions","Functions","Declarative","A sentence that makes a statement or conveys information. The default, unmarked sentence function in English.","'The prime minister addressed the nation last night.'","'Climate change poses significant risks to coastal communities.' — factual declarative in a report."],
+  ["Sentence Functions","Functions","Imperative","A sentence that issues a command, instruction, or request. Typically omits the subject 'you'.","'Submit your assignment by Friday.' 'Please take a seat.'","'Do not distribute this document.' — negative imperative common in formal written instructions."],
+  ["Sentence Functions","Functions","Interrogative","A sentence that poses a question, inviting a response. Can be polar (yes/no) or wh- question.","Polar: 'Did you receive my email?' Wh-: 'What does this policy mean?'","Rhetorical interrogative: 'Who could argue with these results?' — not expecting an answer."],
+  ["Sentence Functions","Functions","Exclamatory","A sentence that expresses strong emotion or emphasis, often with heightened intonation in speech.","'What a remarkable achievement!' 'How quickly things have changed!'","'What a disaster this turned out to be!' — exclamatory used for ironic commentary in editorials."],
+  ["Text Features","Text Features","Passive Voice","A construction where the grammatical subject receives the action. The agent is demoted or omitted entirely.","'Mistakes were made.' — agent absent; responsibility is deflected.","'The report was finalised by the committee.' — agent present but demoted to a by-phrase."],
+  ["Text Features","Text Features","Active Voice","A construction where the grammatical subject performs the action. Unmarked, direct, and generally more dynamic.","'The committee approved the proposal.' — clear agency assigned.","'Scientists have confirmed the findings.' — active voice projects authority and ownership."],
+  ["Text Features","Text Features","Nominalisation","Converting verbs or adjectives into nouns, increasing abstraction and formal register.","'decide' → 'decision'; 'investigate' → 'investigation'.","'fail' → 'failure'; 'intervene' → 'intervention'. Dense in bureaucratic and academic writing."],
+  ["Text Features","Text Features","Parallelism","Grammatically equivalent structures used in sequence to create balance, rhythm, and rhetorical emphasis.","'We came, we saw, we conquered.' — parallel verb phrases.","'The policy was bold, comprehensive, and long overdue.' — parallel adjective phrases in a series."],
+  ["Text Features","Text Features","Antithesis","Contrasting ideas placed in balanced, parallel grammatical structures for rhetorical and persuasive effect.","'It was the best of times, it was the worst of times.' (Dickens)","'Ask not what your country can do for you — ask what you can do for your country.' (Kennedy)"],
+  ["Semantics","Semantics","Idiom","A fixed expression whose overall meaning cannot be derived from the literal meanings of its constituent words.","'She let the cat out of the bag' means she revealed a secret.","'He hit the nail on the head' — idiom meaning to identify something precisely and correctly."],
+  ["Semantics","Semantics","Metaphor","A semantic figure where one concept is described in terms of another, without 'like' or 'as'.","'Time is money.' — time is conceptualised as a finite, tradable resource.","'The government is drowning in debt.' — financial difficulty mapped onto the concept of submersion."],
+  ["Semantics","Semantics","Pun","Wordplay that exploits multiple meanings of a word or similar-sounding words for humour or rhetorical effect.","Headline: 'Vegetarians: Friend or Foe?' — plays on 'foe' / 'faux'.","'I used to be a banker, but I lost interest.' — double meaning of 'interest' (financial/personal)."],
+  ["Semantics","Semantics","Lexical Ambiguity","A word or phrase with more than one possible meaning, creating potential for misinterpretation or wordplay.","'I saw the man with the telescope.' — who has the telescope?","'Visiting relatives can be boring.' — are the relatives visiting, or are you visiting them?"],
+  ["Semantics","Semantics","Semantic Field","A group of lexical items related in meaning, sharing conceptual territory and contributing to a unified theme.","Medical field: diagnose, prognosis, treatment, patient, clinical, symptom.","Military field: deploy, offensive, frontline, casualty, strategy — used metaphorically in political discourse."],
+  ["Semantics","Semantics","Connotation","The secondary, associative, or evaluative meaning attached to a word beyond its denotative (literal) meaning.","'Home' vs 'dwelling' — same denotation, but 'home' carries warmth and belonging.","'Slender' vs 'skinny' vs 'scrawny' — same denotation, escalating negative connotation."],
+  ["Discourse/Pragmatics","Discourse","Ellipsis","The deliberate omission of words that are recoverable from context, creating economy and assuming shared knowledge.","'Coming?' instead of 'Are you coming?' — subject and auxiliary elided.","A: 'Would you like tea?' B: 'Please.' — full response 'I would like tea please' is ellipted."],
+  ["Discourse/Pragmatics","Discourse","Substitution","Replacing a previously mentioned word or clause with a pro-form (so, do so, one) to avoid repetition.","'I need a pen. Can you get one?' — 'one' substitutes for 'a pen'.","'She said the meeting was cancelled. I believe so too.' — 'so' substitutes for the entire clause."],
+  ["Discourse/Pragmatics","Discourse","Clefting","A syntactic construction that splits a simple sentence into two clauses to foreground a particular element.","'It was the CEO who made the decision.' — responsibility focused on the CEO.","'What I need is more time.' — Wh-cleft fronts the object 'more time' for emphasis."],
+  ["Discourse/Pragmatics","Discourse","Front Focus","Placing an element at the beginning of a clause to give it thematic or informational prominence.","'In this city, nothing surprises me.' — adverbial fronted for emphasis.","'This decision, the board must reconsider.' — object fronted in marked topic position."],
+  ["Discourse/Pragmatics","Discourse","End Focus","The principle that new, important, or emphatic information is placed at the end of a clause — the natural stress position.","'The announcement was made by the Prime Minister.' — PM highlighted at end.","'The one thing we cannot afford to lose is trust.' — 'trust' in end-focus position."],
+  ["Discourse/Pragmatics","Discourse","Anaphoric Reference","A reference that points back to a previously mentioned entity in the discourse to maintain cohesion.","'The minister gave a speech. She spoke for twenty minutes.' — 'She' refers back to 'the minister'.","'The policy was controversial. It sparked weeks of debate.' — 'It' is anaphoric."],
+  ["Discourse/Pragmatics","Discourse","Cataphoric Reference","A reference that points forward to an entity to be introduced later in the text.","'Here is the news: the summit has been cancelled.' — 'the news' anticipates what follows.","'This is what I believe: education is a right, not a privilege.' — 'This' is cataphoric."],
+  ["Discourse/Pragmatics","Discourse","Deictics","Words that require contextual information (person, time, place) to interpret their referent.","'I', 'you', 'here', 'now', 'yesterday' — meaning shifts depending on context.","'Come over here!' — 'here' is spatially deictic; only meaningful relative to speaker's location."],
+  ["Discourse/Pragmatics","Discourse","Collocation","The tendency for certain words to co-occur together frequently in natural language use.","'Fast food', 'heavy rain', 'make a decision' — conventional pairings.","'Rancid butter' — natural; 'rancid opinion' — unusual collocation creating an ironic or vivid effect."],
+  ["Formula","AC Formula","Feature Opener","Begin with the metalanguage term, locate it in the text, and prepare to explain its function.","\"The use of [metalanguage] in the line '[example]'...\"","\"The nominalisation of 'decide' to 'decision' in the opening paragraph...\""],
+  ["Formula","AC Formula","How It Works","Describe the syntactic or linguistic mechanism — what the feature does structurally.","\"This [syntactic feature] serves to...\" / \"By employing [lexical choice], the author/speaker...\"","\"By fronting the adverbial 'In this community', the speaker positions belonging as the primary frame.\""],
+  ["Formula","AC Formula","What → How → Why","The three-stage AC structure: identify the feature → explain its construction → analyse its purpose/effect.","What: passive voice. How: agent deleted. Why: deflects responsibility, focuses on outcome.","What: semantic field of war. How: military lexis clusters. Why: frames debate as adversarial, high-stakes."],
+  ["Formula","AC Formula","Register Shift Signal","Use this starter when a text moves between formal and informal language to achieve a particular effect.","\"The shift to [informal/formal] register through [feature] suggests...\"","\"The sudden shift to colloquial register via contractions and hedging signals a bid for audience solidarity.\""],
+  ["Formula","AC Formula","Audience Positioning","Signal how the language positions or constructs the intended audience.","\"By addressing the reader as [pronoun/form], the text assumes a relationship of...\"","\"The inclusive pronoun 'we' positions the reader as a co-participant in the speaker's moral framework.\""],
+  ["Function","Purpose","Establishes Tone","Use when a language feature signals the register, attitude, or interpersonal stance of the text.","\"...establishes a formal tone, signalling the power dynamic between participants.\"","\"The use of colloquial contractions establishes an informal, conversational tone, reducing social distance.\""],
+  ["Function","Purpose","Creates Solidarity","Use when language choices minimise social distance and build rapport or group identity with the audience.","\"...creates solidarity through inclusive language, positioning the audience as allies.\"","\"The first-person plural 'we' creates solidarity, constructing a shared identity between speaker and listener.\""],
+  ["Function","Purpose","Authoritative Voice","Use when syntactic or lexical choices project expertise, confidence, or institutional power.","\"...strengthens the authoritative voice, lending credibility to the speaker's claims.\"","\"Declarative syntax and technical lexis combine to strengthen the authoritative voice of the expert witness.\""],
+  ["Function","Purpose","Clarity & Precision","Use when language choices serve informational efficiency and reduce ambiguity.","\"...enhances clarity and precision, reflecting institutional demands for unambiguous communication.\"","\"Short, active sentences enhance clarity, ensuring the instruction is accessible to a broad audience.\""],
+  ["Function","Purpose","Builds Emphasis","Use when structural positioning, repetition, or marked syntax heightens the impact of key information.","\"...builds emphasis, directing the reader's attention to the crux of the argument.\"","\"End focus on 'justice' builds emphasis, signalling the text's ultimate moral priority.\""],
+  ["Context","Context","Social Distance","The degree of familiarity or formality between interlocutors, reflected in language choices.","\"...reflects the social distance between participants, indicated by the use of formal address.\"","\"First-name address reduces social distance, constructing an intimate relationship with the audience.\""],
+  ["Context","Context","Situational Context","The immediate physical and social circumstances in which a text is produced, shaping language choices.","\"...demonstrates the situational context of [setting], where [register/feature] is conventionally expected.\"","\"The formal register reflects the situational context of a parliamentary debate, where decorum is required.\""],
+  ["Context","Context","Purpose Alignment","When linguistic choices directly serve the stated or implied aim of the text.","\"...aligns with the aim of promoting [goal], reinforcing the text's persuasive/informative purpose.\"","\"The use of imperative mood aligns with the instructional purpose of the public health campaign.\""],
+  ["Context","Context","Mode & Medium","Written vs spoken mode; digital vs print medium — each shapes lexical density and structure.","\"The written mode enables nominalisation and syntactic density, unlike spontaneous speech.\"","\"The digital medium allows for embedded hyperlinks and informal contractions, reflecting the online context.\""],
+  ["Terminology","Key Terms","Register","The variety of language used in a particular social situation, determined by field, tenor, and mode.","Legal register: high formality, passive voice, nominalisation, technical lexis.","Informal register: contractions, colloquial lexis, ellipsis, first-person address."],
+  ["Terminology","Key Terms","Field","The topic, subject matter, or area of activity that a text concerns. One of three register variables.","A medical text has a field of healthcare; lexis will include clinical and technical vocabulary.","A sports broadcast has a field of athletics; commentary lexis includes match, goal, offside, tackle."],
+  ["Terminology","Key Terms","Tenor","The relationship between participants in a text, including power, solidarity, and familiarity.","A professor lecturing students: unequal power, formal tenor, asymmetric discourse.","Friends texting: equal power, high solidarity, informal tenor — contractions, slang, emoji."],
+  ["Terminology","Key Terms","Mode","The channel through which language is communicated — written, spoken, or multimodal.","Spoken mode: ellipsis, false starts, fillers, prosodic features.","Written mode: complex syntax, high lexical density, absence of real-time repair strategies."],
+  ["Terminology","Key Terms","Lexical Density","The ratio of content words to total words. High density = more complex, information-rich text.","Academic writing has higher lexical density than casual conversation.","News headlines maximise lexical density by removing function words: 'PM SLAMS ENERGY DEAL'."],
+  ["Terminology","Key Terms","Hedging","Language used to express uncertainty or tentativeness, softening the force of a claim.","'It could be argued that...' 'This may suggest...' — common in academic discourse.","'The results seem to indicate a possible correlation.' — three hedges in one clause."],
+  ["Terminology","Key Terms","Face Threatening Act","An utterance that challenges or damages the positive or negative face (esteem/autonomy) of an interlocutor.","A direct command threatens negative face; a public criticism threatens positive face.","'You clearly haven't read the report.' — FTA attacking both competence and positive self-image."],
+  ["Terminology","Key Terms","Presupposition","Information assumed to be true and shared by speaker and listener, embedded within an utterance.","'Have you stopped cheating?' presupposes the person was cheating.","'Even the opposition admitted the plan was flawed.' — presupposes the plan's flaws are acknowledged fact."],
+];
+
+const CAT_CONFIG = {
+  "Morphology":           {color:"#6A0DAD", bg:"#F5EEFF", light:"#e8d5ff"},
+  "Lexicology":           {color:"#0D6ABD", bg:"#EAF3FF", light:"#c8e0ff"},
+  "Syntax":               {color:"#0D8A4E", bg:"#E8FFF5", light:"#b8f0d8"},
+  "Semantics":            {color:"#B84A00", bg:"#FFF3EA", light:"#ffd4b0"},
+  "Discourse/Pragmatics": {color:"#8A0D4E", bg:"#FFE8F5", light:"#ffc0e0"},
+  "Sentence Functions":   {color:"#2D6A8A", bg:"#E8F5FF", light:"#b8dcf8"},
+  "Text Features":        {color:"#5A6A0D", bg:"#F3FFE8", light:"#d4f0a8"},
+  "Formula":              {color:"#1A5276", bg:"#EAF2FF", light:"#b8d4f4"},
+  "Context":              {color:"#4A235A", bg:"#F5E8FF", light:"#ddb8f8"},
+  "Function":             {color:"#145A32", bg:"#E8F8F0", light:"#a8e8c8"},
+  "Terminology":          {color:"#7B241C", bg:"#FDF2F2", light:"#f8c8c8"},
+};
+
+// Auto-generate colors for custom categories
+const CUSTOM_COLORS = [
+  {color:"#5C4A1E",bg:"#FDF8EE",light:"#F0DFA0"},
+  {color:"#1E4A5C",bg:"#EEF8FD",light:"#A0D0F0"},
+  {color:"#3D1E5C",bg:"#F5EEFD",light:"#C8A0F0"},
+  {color:"#1E5C3D",bg:"#EEFDF5",light:"#A0F0C8"},
+  {color:"#5C1E3D",bg:"#FDEEEF",light:"#F0A0B8"},
+];
+
+function getCatConfig(cat) {
+  if (CAT_CONFIG[cat]) return CAT_CONFIG[cat];
+  const custom = getCustomCatColors();
+  if (custom[cat]) return custom[cat];
+  // auto-assign
+  const idx = Object.keys(custom).length % CUSTOM_COLORS.length;
+  const cfg = CUSTOM_COLORS[idx];
+  saveCustomCatColor(cat, cfg);
+  return cfg;
+}
+
+// ── PERSISTENCE ───────────────────────────────────────────────────────────────
+function loadUserCards() {
+  try { return JSON.parse(localStorage.getItem('vce_user_cards') || '[]'); } catch { return []; }
+}
+function saveUserCards(arr) {
+  localStorage.setItem('vce_user_cards', JSON.stringify(arr));
+}
+function getCustomCatColors() {
+  try { return JSON.parse(localStorage.getItem('vce_cat_colors') || '{}'); } catch { return {}; }
+}
+function saveCustomCatColor(cat, cfg) {
+  const all = getCustomCatColors();
+  all[cat] = cfg;
+  localStorage.setItem('vce_cat_colors', JSON.stringify(all));
+}
+
+// CARDS = base + user cards.  User cards have an extra field: _custom: true
+let CARDS = [...BASE_CARDS];
+let userCards = loadUserCards();
+function rebuildCards() {
+  CARDS = [...BASE_CARDS, ...userCards];
+}
+rebuildCards();
+
+// State
+let addedCards = {};
+let currentCat = 'all';
+let currentSearch = '';
+let modalEditId = null; // null = new card, number = index into CARDS
+
+// ── SIDEBAR FILTERS ────────────────────────────────────────────────────────────
+function buildFilters() {
+  const cats = {};
+  CARDS.forEach(c => { cats[c[0]] = (cats[c[0]]||0)+1; });
+  document.getElementById('count-all').textContent = CARDS.length;
+  const container = document.getElementById('cat-filters');
+  container.innerHTML = '';
+  Object.entries(cats).forEach(([cat, count]) => {
+    const cfg = getCatConfig(cat);
+    const btn = document.createElement('button');
+    btn.className = 'cat-filter' + (currentCat === cat ? ' active' : '');
+    btn.id = 'filter-' + CSS.escape(cat);
+    btn.innerHTML = `<span class="dot" style="background:${cfg.color}"></span>${cat}<span class="count">${count}</span>`;
+    btn.onclick = () => filterCat(cat);
+    container.appendChild(btn);
+  });
+}
+
+// ── RENDER CARDS ──────────────────────────────────────────────────────────────
+function renderCards() {
+  const grid = document.getElementById('cards-grid');
+  grid.innerHTML = '';
+  const q = currentSearch.toLowerCase();
+  const filtered = CARDS.map((c,i) => ({c,i})).filter(({c}) => {
+    const catMatch = currentCat === 'all' || c[0] === currentCat;
+    const textMatch = !q || [c[0],c[1],c[2],c[3],c[4],c[5]].some(s => s && s.toLowerCase().includes(q));
+    return catMatch && textMatch;
+  });
+
+  document.getElementById('result-count').textContent =
+    filtered.length === CARDS.length ? `${CARDS.length} cards` : `${filtered.length} of ${CARDS.length}`;
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="ti ti-mood-empty"></i><p>No cards match your search.</p></div>';
+    return;
+  }
+
+  filtered.forEach(({c: card, i: id}) => {
+    const [cat, sub, term, def, ex1, ex2] = card;
+    const isCustom = id >= BASE_CARDS.length;
+    const cfg = getCatConfig(cat);
+    const isAdded = !!addedCards[id];
+
+    const wrap = document.createElement('div');
+    wrap.className = 'flashcard-wrap';
+    wrap.id = 'card-wrap-' + id;
+
+    const editBtn = `<button class="card-icon-btn" style="color:${cfg.color};border-color:${cfg.light}"
+      onclick="event.stopPropagation();openModal(${id})" title="Edit card" aria-label="Edit card">
+      <i class="ti ti-pencil"></i></button>`;
+
+    wrap.innerHTML = `
+      <div class="flashcard" id="card-${id}">
+        <div class="card-face card-front" style="border-top:4px solid ${cfg.color}">
+          <div class="card-header" style="background:${cfg.bg}">
+            <div class="card-category" style="color:${cfg.color}">${cat}${isCustom ? '<span class="custom-badge">My card</span>' : ''}</div>
+            <div class="card-term" style="color:${cfg.color}">${term}</div>
+            ${sub && sub !== cat ? `<div class="card-subsystem" style="color:${cfg.color}">${sub}</div>` : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-flip-hint"><i class="ti ti-rotate-clockwise" style="font-size:13px"></i> Click to reveal definition</div>
+          </div>
+          <div class="card-footer">
+            <button class="add-btn ${isAdded?'added':''}" id="addbtn-${id}"
+              style="color:${cfg.color};border-color:${cfg.color};${isAdded?'background:'+cfg.bg:''}"
+              onclick="event.stopPropagation();toggleAdd(${id})">
+              <i class="ti ${isAdded?'ti-check':'ti-plus'}"></i>${isAdded?'Added':'Add to builder'}
+            </button>
+            ${editBtn}
+            <span class="flip-hint-footer">flip for definition</span>
+          </div>
+        </div>
+        <div class="card-face card-back" style="border-top:4px solid ${cfg.color}">
+          <div class="card-header" style="background:${cfg.bg}">
+            <div class="card-category" style="color:${cfg.color}">${cat}${isCustom ? '<span class="custom-badge">My card</span>' : ''}</div>
+            <div class="card-term" style="color:${cfg.color}">${term}</div>
+          </div>
+          <div class="card-body">
+            <div class="def-text">${def}</div>
+            <div class="ex-box" style="background:${cfg.light}20;border:1px solid ${cfg.light}">
+              <div class="ex-label" style="color:${cfg.color}">Example 1</div>
+              <div class="ex-text">${ex1}</div>
+            </div>
+            ${ex2 ? `<div class="ex-box" style="background:${cfg.light}20;border:1px solid ${cfg.light}">
+              <div class="ex-label" style="color:${cfg.color}">Example 2</div>
+              <div class="ex-text">${ex2}</div>
+            </div>` : ''}
+          </div>
+          <div class="card-footer">
+            <button class="add-btn ${isAdded?'added':''}" id="addbtn-back-${id}"
+              style="color:${cfg.color};border-color:${cfg.color};${isAdded?'background:'+cfg.bg:''}"
+              onclick="event.stopPropagation();toggleAdd(${id})">
+              <i class="ti ${isAdded?'ti-check':'ti-plus'}"></i>${isAdded?'Added':'Add to builder'}
+            </button>
+            ${editBtn.replace('addbtn-','addbtn-back-')}
+            <span class="flip-hint-footer">click to flip back</span>
+          </div>
+        </div>
+      </div>`;
+
+    wrap.addEventListener('click', e => {
+      if (e.target.closest('.add-btn,.card-icon-btn')) return;
+      document.getElementById('card-'+id).classList.toggle('flipped');
+    });
+    grid.appendChild(wrap);
+  });
+}
+
+// ── ADD / REMOVE FROM BUILDER ─────────────────────────────────────────────────
+function toggleAdd(id) {
+  if (addedCards[id]) {
+    delete addedCards[id];
+    showToast('Removed from sentence builder');
+  } else {
+    addedCards[id] = CARDS[id];
+    showToast(`"${CARDS[id][2]}" added to sentence builder`);
+  }
+  updateAddButtons(id);
+  updateBadge();
+  renderBuilderList();
+}
+
+function updateAddButtons(id) {
+  const isAdded = !!addedCards[id];
+  const card = CARDS[id];
+  if (!card) return;
+  const cfg = getCatConfig(card[0]);
+  ['addbtn-'+id, 'addbtn-back-'+id].forEach(btnId => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.className = 'add-btn' + (isAdded ? ' added' : '');
+    btn.style.color = cfg.color;
+    btn.style.borderColor = cfg.color;
+    btn.style.background = isAdded ? cfg.bg : 'transparent';
+    btn.innerHTML = `<i class="ti ${isAdded?'ti-check':'ti-plus'}"></i>${isAdded?'Added':'Add to builder'}`;
+  });
+}
+
+function updateBadge() {
+  const count = Object.keys(addedCards).length;
+  document.getElementById('badge-count').textContent = count;
+  document.getElementById('added-count').textContent = count + ' card' + (count===1?'':'s');
+}
+
+// ── MODAL: ADD / EDIT ─────────────────────────────────────────────────────────
+function openModal(editId) {
+  modalEditId = editId === null || editId === undefined ? null : editId;
+  const isEdit = modalEditId !== null;
+  document.getElementById('modal-title').textContent = isEdit ? 'Edit card' : 'Add new card';
+  document.getElementById('modal-delete-btn').style.display = isEdit && modalEditId >= BASE_CARDS.length ? '' : 'none';
+
+  if (isEdit) {
+    const [cat, sub, term, def, ex1, ex2] = CARDS[modalEditId];
+    document.getElementById('f-term').value = term;
+    document.getElementById('f-def').value = def;
+    document.getElementById('f-ex1').value = ex1 || '';
+    document.getElementById('f-ex2').value = ex2 || '';
+    document.getElementById('f-sub').value = sub !== cat ? sub : '';
+    // set category
+    const sel = document.getElementById('f-cat');
+    if ([...sel.options].some(o => o.value === cat)) {
+      sel.value = cat;
+      document.getElementById('custom-cat-row').style.display = 'none';
+    } else {
+      sel.value = '__custom__';
+      document.getElementById('custom-cat-row').style.display = '';
+      document.getElementById('f-custom-cat').value = cat;
+    }
+  } else {
+    document.getElementById('f-term').value = '';
+    document.getElementById('f-def').value = '';
+    document.getElementById('f-ex1').value = '';
+    document.getElementById('f-ex2').value = '';
+    document.getElementById('f-sub').value = '';
+    document.getElementById('f-cat').value = 'Morphology';
+    document.getElementById('custom-cat-row').style.display = 'none';
+  }
+  onCatChange();
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-term').focus(), 80);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalEditId = null;
+}
+
+function onCatChange() {
+  const val = document.getElementById('f-cat').value;
+  const isCustom = val === '__custom__';
+  document.getElementById('custom-cat-row').style.display = isCustom ? '' : 'none';
+  const cat = isCustom ? (document.getElementById('f-custom-cat').value || 'Custom') : val;
+  const cfg = getCatConfig(cat);
+  document.getElementById('cat-preview').style.background = cfg.color;
+}
+
+function saveCard() {
+  const term = document.getElementById('f-term').value.trim();
+  const def = document.getElementById('f-def').value.trim();
+  const ex1 = document.getElementById('f-ex1').value.trim();
+  const ex2 = document.getElementById('f-ex2').value.trim();
+  const sub = document.getElementById('f-sub').value.trim();
+  let cat = document.getElementById('f-cat').value;
+  if (cat === '__custom__') {
+    cat = document.getElementById('f-custom-cat').value.trim();
+  }
+
+  if (!term) { flashInvalid('f-term', 'Please enter a term.'); return; }
+  if (!cat)  { flashInvalid('f-custom-cat', 'Please enter a category name.'); return; }
+  if (!def)  { flashInvalid('f-def', 'Please enter a definition.'); return; }
+  if (!ex1)  { flashInvalid('f-ex1', 'Please enter at least one example.'); return; }
+
+  const newCard = [cat, sub || cat, term, def, ex1, ex2];
+
+  if (modalEditId !== null && modalEditId >= BASE_CARDS.length) {
+    // edit existing user card
+    const userIdx = modalEditId - BASE_CARDS.length;
+    userCards[userIdx] = newCard;
+    // update addedCards if it was there
+    if (addedCards[modalEditId]) addedCards[modalEditId] = newCard;
+    showToast(`"${term}" updated`);
+  } else if (modalEditId !== null && modalEditId < BASE_CARDS.length) {
+    // editing a built-in card — save as an override by creating a user card
+    // mark it so we can identify (store original index ref not needed, just add)
+    userCards.push(newCard);
+    showToast(`"${term}" saved as your personal version`);
+  } else {
+    // new card
+    userCards.push(newCard);
+    showToast(`"${term}" added to your deck`);
+  }
+
+  saveUserCards(userCards);
+  rebuildCards();
+  buildFilters();
+  renderCards();
+  closeModal();
+}
+
+function deleteCard() {
+  if (modalEditId === null || modalEditId < BASE_CARDS.length) return;
+  const userIdx = modalEditId - BASE_CARDS.length;
+  const term = userCards[userIdx][2];
+  if (!confirm(`Delete "${term}"? This cannot be undone.`)) return;
+  // remove from addedCards
+  if (addedCards[modalEditId]) {
+    delete addedCards[modalEditId];
+    updateBadge();
+  }
+  userCards.splice(userIdx, 1);
+  saveUserCards(userCards);
+  rebuildCards();
+  buildFilters();
+  renderCards();
+  renderBuilderList();
+  closeModal();
+  showToast(`"${term}" deleted`);
+}
+
+function flashInvalid(fieldId, msg) {
+  const el = document.getElementById(fieldId);
+  el.style.borderColor = '#e74c3c';
+  el.focus();
+  showToast(msg);
+  el.addEventListener('input', () => { el.style.borderColor = ''; }, {once: true});
+}
+
+// ── BUILDER LIST ──────────────────────────────────────────────────────────────
+function renderBuilderList() {
+  const list = document.getElementById('added-list');
+  const empty = document.getElementById('added-empty');
+  const ids = Object.keys(addedCards);
+
+  if (!ids.length) {
+    empty.style.display = '';
+    list.querySelectorAll('.added-item').forEach(el => el.remove());
+    return;
+  }
+  empty.style.display = 'none';
+  list.querySelectorAll('.added-item').forEach(el => el.remove());
+
+  ids.forEach(id => {
+    const card = addedCards[id];
+    if (!card) return;
+    const [cat, sub, term, def, ex1, ex2] = card;
+    const cfg = getCatConfig(cat);
+    const div = document.createElement('div');
+    div.className = 'added-item';
+    div.id = 'added-item-' + id;
+    div.style.borderColor = cfg.light;
+    div.style.background = cfg.bg + '55';
+    div.innerHTML = `
+      <button class="remove-item-btn" onclick="toggleAdd(${id})" title="Remove"><i class="ti ti-x"></i></button>
+      <div class="added-item-header">
+        <span class="added-item-cat" style="color:${cfg.color}">${cat}</span>
+      </div>
+      <div class="added-item-term" style="color:${cfg.color}">${term}</div>
+      <div class="added-item-def">${def.length > 100 ? def.slice(0,100)+'…' : def}</div>
+      <div class="added-item-actions">
+        <button class="action-chip-btn" style="color:${cfg.color};border-color:${cfg.light}"
+          onclick="insertChip(${id},'term')">Insert term</button>
+        <button class="action-chip-btn" style="color:${cfg.color};border-color:${cfg.light}"
+          onclick="insertChip(${id},'def')">Insert definition</button>
+        <button class="action-chip-btn" style="color:${cfg.color};border-color:${cfg.light}"
+          onclick="insertChip(${id},'ex1')">Example 1</button>
+        <button class="action-chip-btn" style="color:${cfg.color};border-color:${cfg.light}"
+          onclick="insertChip(${id},'ex2')">Example 2</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+// ── SENTENCE BUILDER ──────────────────────────────────────────────────────────
+function insertChip(id, type) {
+  const card = addedCards[id];
+  if (!card) return;
+  const [cat, sub, term, def, ex1, ex2] = card;
+  const cfg = getCatConfig(cat);
+  const texts = {term, def, ex1, ex2};
+  const text = texts[type];
+  if (!text) { showToast('No content for that field'); return; }
+
+  const chip = document.createElement('span');
+  chip.className = 'sentence-chip';
+  chip.style.background = cfg.light + '99';
+  chip.style.color = cfg.color;
+  chip.style.border = `1.5px solid ${cfg.light}`;
+  chip.innerHTML = `${text}<span class="chip-remove" onclick="this.parentNode.remove()" title="Remove">×</span>`;
+
+  const out = document.getElementById('sentence-output');
+  const sel = window.getSelection();
+  if (sel.rangeCount && out.contains(sel.anchorNode)) {
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(chip);
+    range.setStartAfter(chip);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } else {
+    out.appendChild(chip);
+  }
+  out.focus();
+}
+
+function clearSentence() { document.getElementById('sentence-output').innerHTML = ''; }
+
+function copySentence() {
+  const text = document.getElementById('sentence-output').innerText;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard'));
+}
+
+function exportSentence() {
+  const sentence = document.getElementById('sentence-output').innerText;
+  const ids = Object.keys(addedCards);
+  let notes = '=== VCE Analytical Commentary Notes ===\n\n';
+  notes += 'SENTENCE / PARAGRAPH:\n' + sentence + '\n\n';
+  notes += '=== CARD REFERENCES ===\n\n';
+  ids.forEach(id => {
+    const card = addedCards[id];
+    if (!card) return;
+    const [cat, sub, term, def, ex1, ex2] = card;
+    notes += `[${cat.toUpperCase()}] ${term}\n`;
+    notes += `Definition: ${def}\n`;
+    if (ex1) notes += `Example 1: ${ex1}\n`;
+    if (ex2) notes += `Example 2: ${ex2}\n`;
+    notes += '\n';
+  });
+  document.getElementById('export-area').textContent = notes;
+  showToast('Notes exported below');
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(page+'-page').classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  if (page === 'builder') renderBuilderList();
+}
+
+function filterCat(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-filter').forEach(b => b.classList.remove('active'));
+  const filterEl = cat === 'all'
+    ? document.getElementById('filter-all')
+    : document.getElementById('filter-' + CSS.escape(cat));
+  filterEl?.classList.add('active');
+  renderCards();
+}
+
+function onSearch() {
+  currentSearch = document.getElementById('search').value;
+  renderCards();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// keyboard: Escape closes modal
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildFilters();
+renderCards();
+</script>
+</body>
+</html>
